@@ -1,46 +1,153 @@
-# Getting Started with Create React App
 
-This project was bootstrapped with [Create React App](https://github.com/facebook/create-react-app).
+## 프로젝트 실행 방법
 
-## Available Scripts
+### 1. 의존성 설치
 
-In the project directory, you can run:
+```bash
+npm install
+```
 
-### `npm start`
+### 2. 개발 서버 실행
 
-Runs the app in the development mode.\
-Open [http://localhost:3000](http://localhost:3000) to view it in the browser.
+```bash
+npm start
+```
 
-The page will reload if you make edits.\
-You will also see any lint errors in the console.
+- 기본 주소: `http://localhost:3000`
 
-### `npm test`
+### 3. 프로덕션 빌드
 
-Launches the test runner in the interactive watch mode.\
-See the section about [running tests](https://facebook.github.io/create-react-app/docs/running-tests) for more information.
+```bash
+npm run build
+```
 
-### `npm run build`
+- 최적화된 정적 파일이 `build` 디렉터리에 생성됩니다.
 
-Builds the app for production to the `build` folder.\
-It correctly bundles React in production mode and optimizes the build for the best performance.
+---
 
-The build is minified and the filenames include the hashes.\
-Your app is ready to be deployed!
+## 구현한 기능 설명
 
-See the section about [deployment](https://facebook.github.io/create-react-app/docs/deployment) for more information.
+### 1. 홈 페이지 (`HomePage`)
 
-### `npm run eject`
+- **현재 위치 날씨 표시**
+  - 브라우저 Geolocation 권한을 이용해 현재 위도/경도를 가져옵니다.
+  - OpenWeatherMap의 현재 날씨 API + 3시간 단위 예보 API를 동시에 호출하여:
+    - 현재 위치의 기온, 상태(아이콘/설명)
+    - 오늘 기준 최저/최고 기온
+    - 다음 24시간(3시간 간격) 시간대별 기온 및 날씨 아이콘
+    를 보여줍니다.
 
-**Note: this is a one-way operation. Once you `eject`, you can’t go back!**
+- **장소 검색**
+  - 검색 인풋에 시/도, 구/군 이름(예: `서울특별시`, `서울특별시 종로구`)을 입력하면,
+    - 로컬 JSON(`korea_districts.json`) 기반으로 행정구역 문자열을 검색합니다.
+    - 최대 10개까지 자동완성 리스트가 표시됩니다.
+  - 검색 결과 클릭 시:
+    - 기본적으로는 미리 정의된 좌표(`defaultCoordinates`)를 사용하고,
+    - 가능하면 OpenWeatherMap Geocoding API로 더 정확한 좌표를 재조회합니다.
+    - 이후 선택된 위치의 위도/경도/이름을 포함해 상세 페이지(`/detail/:lat/:lon/:name`)로 이동합니다.
 
-If you aren’t satisfied with the build tool and configuration choices, you can `eject` at any time. This command will remove the single build dependency from your project.
+- **즐겨찾기 목록 (`BookmarkList`)**
+  - 사용자가 즐겨찾기로 등록한 지역을 카드 형태로 나열합니다.
+  - 각 카드에는:
+    - 별칭(에일리어스, 수정 가능)
+    - 현재 기온
+    - 오늘 기준 최저/최고 기온
+    - 상세 페이지로 진입하는 링크
+  - 즐겨찾기가 없으면 “아직 즐겨찾는 장소가 없습니다.” 메시지를 보여줍니다.
 
-Instead, it will copy all the configuration files and the transitive dependencies (webpack, Babel, ESLint, etc) right into your project so you have full control over them. All of the commands except `eject` will still work, but they will point to the copied scripts so you can tweak them. At this point you’re on your own.
+### 2. 상세 페이지 (`DetailPage`)
 
-You don’t have to ever use `eject`. The curated feature set is suitable for small and middle deployments, and you shouldn’t feel obligated to use this feature. However we understand that this tool wouldn’t be useful if you couldn’t customize it when you are ready for it.
+- **현재 날씨 요약**
+  - 상단에 선택된 지역 이름을 크게 표시합니다.
+  - 현재 기온, 날씨 설명, 아이콘, 오늘 최저/최고 기온을 카드 형태로 보여줍니다.
 
-## Learn More
+- **즐겨찾기 토글**
+  - 상단 우측 별 아이콘(☆ / ⭐)을 눌러 해당 지역을 즐겨찾기에 추가/삭제할 수 있습니다.
+  - 즐겨찾기 여부는 지역 이름 기준으로 판단합니다.
 
-You can learn more in the [Create React App documentation](https://facebook.github.io/create-react-app/docs/getting-started).
+- **시간대별 기온**
+  - 3시간 간격 예보 중 최근 8개(약 24시간)를 가로 스크롤 카드로 나열합니다.
+  - 각 카드에 시간(Hour), 아이콘, 예보 기온을 표시합니다.
 
-To learn React, check out the [React documentation](https://reactjs.org/).
+- **5일 예보**
+  - 3시간 간격 예보 리스트를 날짜별로 그룹화하여 다음 5일치 예보를 계산합니다.
+  - 각 날짜별로:
+    - 요일
+    - 대표 날씨 아이콘/설명(중간 시간대 기준)
+    - 최저/최고 기온
+    을 한 줄로 보여줍니다.
+
+### 3. 즐겨찾기 기능 (`useBookmarks`, `BookmarkList`)
+
+- **북마크 저장 방식**
+  - 브라우저 `localStorage`를 사용해 즐겨찾기 목록을 영구 저장합니다.
+  - 잘못된 데이터(위도/경도가 숫자가 아닌 경우)는 자동 필터링 후 저장소를 정리합니다.
+  - 최대 6개까지 추가할 수 있으며, 초과 시 경고(alert)를 띄웁니다.
+
+- **별칭(Alias) 편집**
+  - 카드 상단의 이름을 클릭하면 인풋으로 전환되어 별칭을 수정할 수 있습니다.
+  - Enter 또는 blur 시 저장되며, 실제 식별자는 원래 행정구역 이름(`name`)을 유지합니다.
+
+### 4. 위치 검색 기능 (`useLocationSearch`, `LocationSearchInput`)
+
+- **검색 디바운싱**
+  - 입력값을 500ms 디바운싱한 후에만 실제 검색 쿼리를 실행하여 불필요한 API 호출을 줄입니다.
+- **검색 데이터 소스**
+  - `/public/korea_districts.json`을 비동기로 로드하여 메모리에 캐시합니다.
+  - 입력된 문자열이 포함된 행정구역 문자열을 필터링 후 상위 10개만 반환합니다.
+- **좌표 처리 전략**
+  - 기본적으로는 시/군/구 단위로 미리 정의된 좌표(`defaultCoordinates`)를 사용합니다.
+  - Geocoding API 호출에 성공하면 보다 정확한 위도/경도로 대체합니다.
+
+---
+
+## 기술적 의사결정 및 이유
+
+### 1. OpenWeatherMap API + Geocoding 사용
+
+- **결정**
+  - OpenWeatherMap의 `weather` / `forecast` / `geo` API를 조합해 현재 날씨, 3시간 단위 예보, 좌표 변환을 처리합니다.
+- **이유**
+  - 무료/저렴한 플랜으로 글로벌 날씨 데이터를 제공하고, 한글 지원(`lang=kr`)이 가능해 한국 사용자에게 적합합니다.
+  - OneCall 대신 분리된 엔드포인트를 사용함으로써 필요한 데이터만 선택적으로 받아 성능과 비용을 고려했습니다.
+
+### 2. React Router를 이용한 페이지 구조
+
+- **결정**
+  - `react-router-dom`을 사용해 `/`(홈), `/detail/:lat/:lon/:name`(상세) 라우트를 구성했습니다.
+- **이유**
+  - URL에 위도·경도·장소명을 담아 북마크/공유가 쉬운 구조를 의도했습니다.
+  - 페이지 새로고침이나 직접 URL 입력 시에도 동일한 상세 정보를 재구성할 수 있습니다.
+
+### 3. 즐겨찾기 로컬스토리지 저장
+
+- **결정**
+  - 북마크 정보를 `localStorage`에 JSON으로 직렬화해 저장합니다.
+- **이유**
+  - 별도 백엔드 없이도 사용자 단위로 즐겨찾기 상태를 유지할 수 있습니다.
+  - 잘못된 데이터 필터링 및 최대 개수 제한 로직을 커스텀 훅 내부에 캡슐화하여 재사용성과 안정성을 높였습니다.
+
+---
+
+## 사용한 기술 스택
+
+- **프론트엔드**
+  - **React** 19
+  - **TypeScript**
+  - **React Router DOM** 7 (라우팅)
+  - **@tanstack/react-query** (데이터 패칭/캐싱)
+  - **Tailwind CSS** (스타일링)
+  - **Axios** (HTTP 클라이언트)
+  - **@uidotdev/usehooks** (`useGeolocation` 훅 사용)
+
+- **외부 API**
+  - **OpenWeatherMap**
+    - `Current Weather Data` API
+    - `5 day / 3 hour Forecast` API
+    - `Geocoding API (Direct)`
+
+- **기타**
+  - **localStorage** (즐겨찾기 영구 저장)
+  - **Create React App** (빌드/개발 환경)
+  - **Jest / React Testing Library** (테스트 환경 기본 세팅)
+
