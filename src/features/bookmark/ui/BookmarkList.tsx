@@ -19,7 +19,6 @@ const BookmarkCard: React.FC<BookmarkCardProps> = ({ location, onRemove, onUpdat
   const { data: weatherData, isLoading, error } = useQuery<WeatherData>({
     queryKey: ['bookmarkWeather', location.latitude, location.longitude],
     queryFn: async () => {
-      // 동시에 두 개의 API 호출
       const [currentResponse, forecastResponse] = await Promise.all([
         getCurrentWeather(location.latitude, location.longitude),
         getWeatherForecast(location.latitude, location.longitude)
@@ -48,8 +47,9 @@ const BookmarkCard: React.FC<BookmarkCardProps> = ({ location, onRemove, onUpdat
             value={newAlias}
             onChange={(e) => setNewAlias(e.target.value)}
             onBlur={handleAliasSave}
-            onKeyPress={(e) => e.key === 'Enter' && handleAliasSave()}
-            className="text-xl font-bold border-b border-gray-300 focus:outline-none"
+            onKeyDown={(e) => e.key === 'Enter' && handleAliasSave()}
+            className="text-xl font-bold border-b border-gray-300 focus:outline-none bg-transparent px-0 py-0 h-auto"
+            style={{ minWidth: 0, width: '100%', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}
           />
         ) : (
           <h3 className="text-xl font-bold cursor-pointer" onClick={() => setIsEditingAlias(true)}>
