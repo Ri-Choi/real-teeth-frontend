@@ -8,8 +8,8 @@ import { Link } from 'react-router-dom';
 
 interface BookmarkCardProps {
   location: LocationEntity;
-  onRemove: (latitude: number, longitude: number) => void;
-  onUpdateAlias: (latitude: number, longitude: number, newAlias: string) => void;
+  onRemove: (name: string) => void;
+  onUpdateAlias: (name: string, newAlias: string) => void;
 }
 
 const BookmarkCard: React.FC<BookmarkCardProps> = ({ location, onRemove, onUpdateAlias }) => {
@@ -35,7 +35,7 @@ const BookmarkCard: React.FC<BookmarkCardProps> = ({ location, onRemove, onUpdat
   });
 
   const handleAliasSave = () => {
-    onUpdateAlias(location.latitude, location.longitude, newAlias);
+    onUpdateAlias(location.name, newAlias);
     setIsEditingAlias(false);
   };
 
@@ -56,7 +56,7 @@ const BookmarkCard: React.FC<BookmarkCardProps> = ({ location, onRemove, onUpdat
             {location.alias}
           </h3>
         )}
-        <button onClick={() => onRemove(location.latitude, location.longitude)} className="text-red-500 hover:text-red-700">
+        <button onClick={() => onRemove(location.name)} className="text-red-500 hover:text-red-700">
           삭제
         </button>
       </div>
@@ -96,7 +96,7 @@ export const BookmarkList: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
           {bookmarks.map((bookmark) => (
             <BookmarkCard
-              key={`${bookmark.latitude}-${bookmark.longitude}`}
+              key={bookmark.name}
               location={bookmark}
               onRemove={removeBookmark}
               onUpdateAlias={updateBookmarkAlias}

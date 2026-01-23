@@ -14,7 +14,7 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({ onSele
   const handleSelect = async (location: District) => {
     setQuery(''); // 검색창 초기화
 
-    // 실제 좌표 정보 얻기
+    // 실제 좌표 정보 얻기 (실패해도 기본 좌표는 이미 설정되어 있음)
     const coordinates = await getLocationCoordinates(location.name);
     if (coordinates) {
       const locationWithCoords: District = {
@@ -22,12 +22,14 @@ export const LocationSearchInput: React.FC<LocationSearchInputProps> = ({ onSele
         latitude: coordinates.lat,
         longitude: coordinates.lon
       };
-      console.log("location.name", location.name);
-      console.log("coordinates", coordinates);
 
       onSelectLocation(locationWithCoords);
     } else {
-      // 좌표를 얻지 못한 경우에도 기본 정보를 전달
+      // API 호출 실패 시 searchKoreaDistricts에서 설정한 기본 좌표 사용
+      console.log('API 좌표 정보를 얻지 못하여 기본 좌표 사용:', location.name, {
+        lat: location.latitude,
+        lon: location.longitude
+      });
       onSelectLocation(location);
     }
   };

@@ -49,7 +49,7 @@ export const CurrentWeatherDisplay: React.FC = () => {
         <p>최고: {Math.round(maxTemp)}°C</p>
       </div>
       <h3 className="text-xl font-semibold mt-4 mb-2">시간대별 기온</h3>
-      <div className="flex overflow-x-auto space-x-4 p-2">
+      <div className="flex overflow-x-auto space-x-4 p-2 justify-center">
         {forecastList.slice(0, 8).map((item, index) => (
           <div key={index} className="flex-shrink-0 text-center">
             <p>{new Date(item.dt * 1000).getHours()}시</p>

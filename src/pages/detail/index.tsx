@@ -3,14 +3,28 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery } from '@tanstack/react-query';
 import { getCurrentWeather, getWeatherForecast } from '../../shared/lib/api';
 import { WeatherData, CurrentWeatherData, ForecastData } from '../../entities/weather/model';
+import { useBookmarks } from '../../features/bookmark/lib/useBookmarks';
 
 export const DetailPage: React.FC = () => {
   const { latitude, longitude, name } = useParams<{ latitude: string; longitude: string; name: string }>();
   const navigate = useNavigate();
+  const { addBookmark, removeBookmark, isBookmarked } = useBookmarks();
 
   const lat = parseFloat(latitude || '0');
   const lon = parseFloat(longitude || '0');
   const decodedName = decodeURIComponent(name || '');
+
+  const handleBookmarkToggle = () => {
+    if (isBookmarked(decodedName)) {
+      removeBookmark(decodedName);
+    } else {
+      addBookmark({
+        name: decodedName,
+        latitude: lat,
+        longitude: lon,
+      });
+    }
+  };
 
   const { data, isLoading, error } = useQuery<WeatherData>({
     queryKey: ['detailWeather', lat, lon],
@@ -66,8 +80,16 @@ export const DetailPage: React.FC = () => {
       </button>
       <h1 className="text-4xl font-extrabold text-center text-gray-800 mb-8">{decodedName}의 상세 날씨</h1>
 
-      {/* 현재 날씨 정보 */}
-      <section className="bg-white shadow-lg rounded-lg p-4 text-center">
+      <section className="bg-white shadow-lg rounded-lg p-4 text-center relative">
+        <div className="absolute top-4 right-4">
+          <button
+            onClick={handleBookmarkToggle}
+            className="text-2xl hover:scale-110 transition-transform"
+            title={isBookmarked(decodedName) ? "즐겨찾기에서 제거" : "즐겨찾기에 추가"}
+          >
+            {isBookmarked(decodedName) ? "⭐" : "☆"}
+          </button>
+        </div>
         <h2 className="text-2xl font-bold mb-2">현재 날씨</h2>
         <div className="flex items-center justify-center mb-2">
           <img

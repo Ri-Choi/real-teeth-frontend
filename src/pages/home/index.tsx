@@ -1,19 +1,17 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { CurrentWeatherDisplay } from '../../features/current-weather/ui/CurrentWeatherDisplay';
 import { LocationSearchInput } from '../../features/location-search/ui/LocationSearchInput';
 import { BookmarkList } from '../../features/bookmark/ui/BookmarkList';
 import { District } from '../../entities/location/model';
-import { useBookmarks } from '../../features/bookmark/lib/useBookmarks';
 
 export const HomePage: React.FC = () => {
-  const { addBookmark } = useBookmarks();
+  const navigate = useNavigate();
 
   const handleSelectLocation = (location: District) => {
-    addBookmark({
-      name: `${location.sido_name} ${location.sigungu_name || ''} ${location.eupmyundong_name || ''}`.trim(),
-      latitude: location.latitude,
-      longitude: location.longitude,
-    });
+    // 검색 결과를 클릭하면 detail 페이지로 이동
+    const locationName = `${location.sido_name} ${location.sigungu_name || ''} ${location.eupmyundong_name || ''}`.trim();
+    navigate(`/detail/${location.latitude}/${location.longitude}/${encodeURIComponent(locationName)}`);
   };
 
   return (
