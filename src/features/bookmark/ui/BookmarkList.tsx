@@ -1,9 +1,9 @@
 import React, { useState } from 'react';
 import { useBookmarks } from '../lib/useBookmarks';
 import { LocationEntity } from '../../../entities/location/model';
-import { useQuery } from '@tanstack/react-query';
-import { getCurrentWeather, getWeatherForecast } from '../../../shared/lib/api';
-import { WeatherData, CurrentWeatherData, ForecastData } from '../../../entities/weather/model';
+import { useWeatherData } from '../../../shared/lib/useWeatherData';
+import { calculateMinMaxTemp, getWeatherIconUrl } from '../../../shared/lib/weatherUtils';
+import { HOURLY_FORECAST_COUNT } from '../../../shared/lib/constants';
 import { Link } from 'react-router-dom';
 
 interface BookmarkCardProps {
@@ -16,22 +16,13 @@ const BookmarkCard: React.FC<BookmarkCardProps> = ({ location, onRemove, onUpdat
   const [isEditingAlias, setIsEditingAlias] = useState(false);
   const [newAlias, setNewAlias] = useState(location.alias || location.name);
 
-  const { data: weatherData, isLoading, error } = useQuery<WeatherData>({
-    queryKey: ['bookmarkWeather', location.latitude, location.longitude],
-    queryFn: async () => {
-      const [currentResponse, forecastResponse] = await Promise.all([
-        getCurrentWeather(location.latitude, location.longitude),
-        getWeatherForecast(location.latitude, location.longitude)
-      ]);
-
-      return {
-        current: currentResponse.data as CurrentWeatherData,
-        forecast: forecastResponse.data as ForecastData
-      };
-    },
-    staleTime: 5 * 60 * 1000,
-    gcTime: 10 * 60 * 1000,
-  });
+  const { data: weatherData, isLoading, error } = useWeatherData(
+    location.latitude,
+    location.longitude,
+    {
+      queryKeyPrefix: 'bookmarkWeather'
+    }
+  );
 
   const handleAliasSave = () => {
     onUpdateAlias(location.name, newAlias);
@@ -63,22 +54,28 @@ const BookmarkCard: React.FC<BookmarkCardProps> = ({ location, onRemove, onUpdat
       <Link to={`/detail/${location.latitude}/${location.longitude}/${encodeURIComponent(location.name)}`} className="flex-grow flex flex-col justify-center items-center">
         {isLoading && <p>날씨 로딩 중...</p>}
         {error && <p className="text-red-500">날씨 불러오기 실패</p>}
-        {weatherData && (
-          <>
-            <div className="flex items-center">
-              <img
-                src={`http://openweathermap.org/img/wn/${weatherData.current.weather[0].icon}.png`}
-                alt={weatherData.current.weather[0].description}
-                className="w-12 h-12"
-              />
-              <p className="text-4xl font-bold">{Math.round(weatherData.current.main.temp)}°C</p>
-            </div>
-            <div className="flex justify-center space-x-2 text-md mt-1">
-              <p>최저: {Math.round(Math.min(...weatherData.forecast.list.slice(0, 8).map(f => f.main.temp_min)))}°C</p>
-              <p>최고: {Math.round(Math.max(...weatherData.forecast.list.slice(0, 8).map(f => f.main.temp_max)))}°C</p>
-            </div>
-          </>
-        )}
+        {weatherData && (() => {
+          const { minTemp, maxTemp } = calculateMinMaxTemp(
+            weatherData.forecast.list,
+            HOURLY_FORECAST_COUNT
+          );
+          return (
+            <>
+              <div className="flex items-center">
+                <img
+                  src={getWeatherIconUrl(weatherData.current.weather[0].icon, '1x')}
+                  alt={weatherData.current.weather[0].description}
+                  className="w-12 h-12"
+                />
+                <p className="text-4xl font-bold">{Math.round(weatherData.current.main.temp)}°C</p>
+              </div>
+              <div className="flex justify-center space-x-2 text-md mt-1">
+                <p>최저: {Math.round(minTemp)}°C</p>
+                <p>최고: {Math.round(maxTemp)}°C</p>
+              </div>
+            </>
+          );
+        })()}
       </Link>
     </div>
   );

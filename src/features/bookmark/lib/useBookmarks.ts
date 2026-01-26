@@ -1,8 +1,6 @@
 import { useState, useEffect } from 'react';
 import { LocationEntity } from '../../../entities/location/model';
-
-const BOOKMARK_STORAGE_KEY = 'weather_app_bookmarks';
-const MAX_BOOKMARKS = 6;
+import { BOOKMARK_STORAGE_KEY, MAX_BOOKMARKS } from '../../../shared/lib/constants';
 
 export const useBookmarks = () => {
   const [bookmarks, setBookmarks] = useState<LocationEntity[]>(() => {
@@ -10,7 +8,6 @@ export const useBookmarks = () => {
       const storedBookmarks = localStorage.getItem(BOOKMARK_STORAGE_KEY);
       const parsed = storedBookmarks ? JSON.parse(storedBookmarks) : [];
 
-      // 잘못된 데이터 필터링 (latitude, longitude가 숫자가 아닌 경우 제거)
       const filtered = parsed.filter((b: any) =>
         typeof b.latitude === 'number' &&
         typeof b.longitude === 'number' &&
@@ -19,7 +16,6 @@ export const useBookmarks = () => {
       );
 
       if (filtered.length !== parsed.length) {
-        console.log('Filtered out invalid bookmarks:', parsed.length - filtered.length);
         localStorage.setItem(BOOKMARK_STORAGE_KEY, JSON.stringify(filtered));
       }
 
@@ -38,14 +34,12 @@ export const useBookmarks = () => {
     }
   }, [bookmarks]);
 
-  // name(예: "서울특별시 종로구 청운동")을 기준으로 북마크를 관리
   const addBookmark = (location: LocationEntity) => {
     if (bookmarks.length >= MAX_BOOKMARKS) {
       alert('즐겨찾기는 최대 6개까지 추가할 수 있습니다.');
       return;
     }
 
-    // 같은 name 이 이미 북마크에 있으면 추가하지 않음
     const exists = bookmarks.some(b => b.name === location.name);
 
     if (!exists) {

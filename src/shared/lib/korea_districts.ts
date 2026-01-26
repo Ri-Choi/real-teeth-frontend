@@ -20,15 +20,12 @@ export const loadKoreaDistricts = async (): Promise<string[]> => {
   }
 };
 
-// OpenWeatherMap Geocoding API를 사용하여 좌표 정보 얻기
 export const getLocationCoordinates = async (locationName: string): Promise<{ lat: number; lon: number } | null> => {
-  // 하이픈을 공백으로 바꾸고, 시/군/구 단위로 간단하게 검색
   const parsed = parseDistrictString(locationName);
   const searchQuery = parsed.sigungu_name
     ? `${parsed.sido_name} ${parsed.sigungu_name}, KR`
     : `${parsed.sido_name}, KR`;
 
-  console.log('Geocoding search query:', searchQuery);
 
   try {
     const response = await geocodingApi.get('/direct', {
@@ -39,13 +36,11 @@ export const getLocationCoordinates = async (locationName: string): Promise<{ la
     });
     const data = response.data;
     if (data && data.length > 0) {
-      console.log('Found coordinates:', { lat: data[0].lat, lon: data[0].lon });
       return {
         lat: data[0].lat,
         lon: data[0].lon
       };
     }
-    console.log('No coordinates found for:', searchQuery);
     return null;
   } catch (error) {
     console.error('Error getting coordinates for', searchQuery, ':', error);
@@ -53,7 +48,6 @@ export const getLocationCoordinates = async (locationName: string): Promise<{ la
   }
 };
 
-// 문자열을 파싱해서 District 객체로 변환
 const parseDistrictString = (districtString: string): { sido_name: string; sigungu_name?: string; eupmyundong_name?: string } => {
   const parts = districtString.split('-');
   return {
@@ -63,7 +57,6 @@ const parseDistrictString = (districtString: string): { sido_name: string; sigun
   };
 };
 
-// 시/군/구 단위 기본 좌표 (더 정확한 위치 지정)
 const defaultCoordinates: { [key: string]: { lat: number; lon: number } } = {
   // 서울특별시
   '서울특별시 종로구': { lat: 37.5730, lon: 126.9794 },
@@ -141,11 +134,10 @@ export const searchKoreaDistricts = async (query: string): Promise<District[]> =
   const lowerCaseQuery = query.toLowerCase();
   return data
     .filter(districtString => districtString.toLowerCase().includes(lowerCaseQuery))
-    .slice(0, 10) // 최대 10개의 결과만 반환
+    .slice(0, 10)
     .map(districtString => {
       const parsed = parseDistrictString(districtString);
 
-      // 시/도/시군구 조합으로 더 정확한 좌표 찾기
       const sidoSigunguKey = `${parsed.sido_name} ${parsed.sigungu_name || ''}`.trim();
       const defaultCoord = defaultCoordinates[sidoSigunguKey] ||
                           defaultCoordinates[parsed.sido_name] ||

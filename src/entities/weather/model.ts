@@ -102,7 +102,6 @@ export interface DailyData {
   uvi: number;
 }
 
-// Forecast API response (5-day, 3-hour forecast)
 export interface ForecastListItem {
   dt: number;
   main: Main;
@@ -110,9 +109,9 @@ export interface ForecastListItem {
   clouds: Clouds;
   wind: Wind;
   visibility: number;
-  pop: number; // Probability of precipitation
+  pop: number;
   sys: {
-    pod: string; // Part of day (n-night, d-day)
+    pod: string;
   };
   dt_txt: string;
 }
@@ -134,7 +133,6 @@ export interface ForecastData {
   };
 }
 
-// Combined weather data for our app
 export interface WeatherData {
   current: CurrentWeatherData;
   forecast: ForecastData;

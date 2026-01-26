@@ -9,7 +9,6 @@ export const HomePage: React.FC = () => {
   const navigate = useNavigate();
 
   const handleSelectLocation = (location: District) => {
-    // 검색 결과를 클릭하면 detail 페이지로 이동
     const locationName = `${location.sido_name} ${location.sigungu_name || ''} ${location.eupmyundong_name || ''}`.trim();
     navigate(`/detail/${location.latitude}/${location.longitude}/${encodeURIComponent(locationName)}`);
   };

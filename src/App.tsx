@@ -1,8 +1,8 @@
 import React from 'react';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { BrowserRouter as Router, Routes, Route } from 'react-router-dom';
-import { HomePage } from './pages/home'; // 아직 생성되지 않은 페이지
-import { DetailPage } from './pages/detail'; // 아직 생성되지 않은 페이지
+import { HomePage } from './pages/home';
+import { DetailPage } from './pages/detail';
 
 const queryClient = new QueryClient();
 
