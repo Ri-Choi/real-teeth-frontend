@@ -97,7 +97,7 @@ export const DetailPage: React.FC = () => {
 
       <section className="bg-white shadow-lg rounded-lg p-4">
         <h3 className="text-xl font-semibold mb-4">시간대별 기온</h3>
-        <div className="flex overflow-x-auto space-x-4 p-2">
+        <div className="flex overflow-x-auto space-x-4 p-2 justify-center">
           {forecastList.slice(0, HOURLY_FORECAST_COUNT).map((item, index) => (
             <div key={index} className="flex-shrink-0 text-center w-20">
               <p className="text-sm">{new Date(item.dt * 1000).getHours()}시</p>
